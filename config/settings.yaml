@@ -1,0 +1,45 @@
+# Elasticsearch Log Injector Configuration
+
+elasticsearch:
+  hosts:
+    - "https://localhost:9200"
+  # Authentication (uncomment and configure as needed)
+  # username: "elastic"
+  # password: "changeme"
+  # api_key: "your-api-key"
+  # ca_certs: "/path/to/ca.crt"
+  verify_certs: false
+  ssl_show_warn: false
+
+# Index settings
+indices:
+  web_logs: "logs-web"
+  system_logs: "logs-system"
+  security_logs: "logs-security"
+  application_logs: "logs-application"
+  metrics: "metrics-system"
+
+# Injection settings
+injection:
+  # Events per second (0 = unlimited)
+  rate_limit: 100
+  # Batch size for bulk indexing
+  batch_size: 50
+  # Flush interval in seconds
+  flush_interval: 5
+  # Enable/disable specific generators
+  generators:
+    web_logs: true
+    system_logs: true
+    security_logs: true
+    application_logs: true
+    metrics: true
+
+# Monitoring settings
+monitoring:
+  # Refresh interval in seconds
+  refresh_interval: 1
+  # Show detailed stats
+  detailed_stats: true
+  # History length for charts
+  history_length: 60
