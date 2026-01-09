@@ -72,6 +72,91 @@ pip install -e .
    python -m src.cli --count 10000
    ```
 
+## Docker
+
+The easiest way to run the Log Injector is with Docker Compose, which includes a pre-configured Elasticsearch instance.
+
+### Quick Start with Docker
+
+```bash
+# Clone the repository
+git clone https://github.com/example/datastream-injector.git
+cd datastream-injector
+
+# Start Elasticsearch and the injector
+docker compose up -d
+
+# View logs
+docker compose logs -f log-injector
+
+# Stop all services
+docker compose down
+```
+
+### With Kibana (for visualization)
+
+```bash
+# Start with Kibana included
+docker compose --profile with-kibana up -d
+
+# Access Kibana at http://localhost:5601
+# Login: elastic / changeme
+```
+
+### Environment Variables
+
+Copy `.env.example` to `.env` to customize settings:
+
+```bash
+cp .env.example .env
+```
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `ELASTIC_PASSWORD` | Elasticsearch password | `changeme` |
+| `KIBANA_PASSWORD` | Kibana system user password | `changeme` |
+| `INJECTION_RATE` | Events per second | `100` |
+| `INJECTION_DURATION` | Duration in seconds (0=unlimited) | `0` |
+| `INJECTION_COUNT` | Total event count (0=unlimited) | `0` |
+| `ENABLE_DASHBOARD` | Enable real-time dashboard | `true` |
+
+### Docker Commands
+
+```bash
+# Build the image manually
+docker build -t log-injector .
+
+# Run standalone (connecting to external Elasticsearch)
+docker run --rm -it \
+  -e ELASTICSEARCH_HOSTS=http://your-es-host:9200 \
+  -e ELASTICSEARCH_USERNAME=elastic \
+  -e ELASTICSEARCH_PASSWORD=yourpassword \
+  log-injector
+
+# Run with custom rate and duration
+docker run --rm -it \
+  -e ELASTICSEARCH_HOSTS=http://elasticsearch:9200 \
+  -e INJECTION_RATE=500 \
+  -e INJECTION_DURATION=300 \
+  log-injector
+
+# Override command
+docker run --rm -it log-injector log-injector --help
+```
+
+### Docker Compose Services
+
+| Service | Port | Description |
+|---------|------|-------------|
+| `elasticsearch` | 9200 | Elasticsearch v8.12 |
+| `kibana` | 5601 | Kibana (optional, use `--profile with-kibana`) |
+| `log-injector` | - | Log injection application |
+
+### Volumes
+
+- `elasticsearch-data`: Persists Elasticsearch data
+- `./config:/app/config`: Mount custom configuration
+
 ## Configuration
 
 ### Configuration File
